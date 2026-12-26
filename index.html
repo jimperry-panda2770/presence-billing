@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/ https://accounts.google.com/gsi/client; worker-src blob:; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/ https://cdn.jsdelivr.net/npm/; frame-src https://accounts.google.com/gsi/; img-src 'self' blob: data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com/gsi/client; worker-src 'self'; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' blob: data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
@@ -11,17 +11,24 @@
 <title>Presence Billing</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=4.1">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="kit.css">
 </head>
 <body>
-<header><div id="test" hidden>Test copy. Your real sheets are not changed.</div><div id="upd" role="status" hidden>An update is ready. <button id="updGo" type="button">Update now</button></div><div class="wrap"><b>Presence Billing</b><button id="help" type="button">Help</button></div></header>
+<div id="update" role="status"></div>
+<header><div id="test" hidden>Test copy. Your real sheets are not changed.</div><div class="wrap"><b>Presence Billing</b><span class="tools"><button id="talk" type="button" aria-label="Feedback" title="Feedback"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button><button id="help" type="button" aria-label="Help" title="Help"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM9.500 9.500a2.600 2.600 0 1 1 3.700 2.500c-.8.4-1.200.9-1.200 1.700M12 16.800v.1"/></svg></button></span></div></header>
 <main id="app"><noscript><p>Turn on JavaScript to use this app.</p></noscript></main>
 <nav aria-label="Main" id="nav" hidden></nav>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="ktoast" role="status" aria-live="polite"></div>
+<div id="ksay" class="sr" role="status" aria-live="assertive"></div>
 <dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<dialog id="ksheet" aria-labelledby="sheet-title"></dialog>
 <dialog id="wait" aria-label="Please wait"></dialog>
-<script src="config.js?v=4.1"></script>
-<script src="reader.js?v=4.1"></script>
-<script src="app.js?v=4.1"></script>
+<script src="version.js"></script>
+<script src="config.js"></script>
+<script src="kit.js"></script>
+<script src="reader.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

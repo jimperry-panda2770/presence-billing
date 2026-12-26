@@ -1,0 +1,35 @@
+// The ONE file to change for every update: raise "version" and add a note at the TOP of the list.
+// "main" is the one line people see when an update is ready. The whole list is under More, in What's new.
+// A note can be plain text for everyone, or { admin: '...' } for admins only. This file is public: never put names, numbers or amounts in it.
+// Phones still on version 4.1 look at version.json, so raise that too until everyone has updated.
+self.APP = {
+  id: 'presence-billing',
+  name: 'Presence Billing',
+  version: '4.2.0',
+  url: 'https://jimperry-panda2770.github.io/presence-billing/',
+  // The address that receives feedback. It can only add feedback, never show it.
+  inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
+  // The page that lists our public apps. Credits links to it.
+  more: 'https://jimperry-panda2770.github.io/app-list/',
+  thanks: 'With thanks to Tesseract, which reads the photos right on your phone.',
+  // Things an update needs an admin to do in Google. Admins see them when the app opens.
+  tasks: [],
+  notes: [
+    { version: '4.2.0', date: 'December 26, 2026', main: 'Star ratings, color themes and read aloud.', items: [
+      'Give the app 1 to 5 stars and send ideas from the speech bubble at the top.',
+      'Six color themes, including Fantastic, in light and dark. Four text sizes and high contrast.',
+      'The speaker button reads the page aloud.',
+      'More has Appearance, What\u2019s new, Credits and Sign out.',
+      'Updates now ask first. You see your version, the new one and the main change, and a payment you\u2019re entering is kept.',
+      'The photo reader now comes from the app itself, not another website.',
+      { admin: 'Records is under More. If something needs you, a card on Home shows the steps.' }
+    ] },
+    { version: '4.1.0', date: 'December 25, 2026', main: 'Clearer photos, and correcting a payment by scan.', items: [
+      'Photos are taken at your phone\u2019s full quality, and the app warns you right away if one looks blurry.',
+      'Slightly blurry print is sharpened before reading, so far more boxes fill in.',
+      'Each box shows a confidence score: green is 85% or more, yellow is 60 to 84%, and red is lower or not found.',
+      'If fewer than 3 stub boxes can be read, the app suggests a retake.',
+      'Scan a stub and check again to correct a payment that is already saved. You see what will change before you approve.'
+    ] }
+  ]
+};

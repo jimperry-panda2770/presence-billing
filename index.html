@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/ https://accounts.google.com/gsi/client; worker-src blob:; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com https://accounts.google.com/gsi/ https://cdn.jsdelivr.net/npm/; frame-src https://accounts.google.com/gsi/; img-src 'self' blob: data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#24543f">
+<title>Presence Billing</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=4.0">
+</head>
+<body>
+<header><div id="test" hidden>Test copy. Your real sheets are not changed.</div><div id="upd" role="status" hidden>An update is ready. <button id="updGo" type="button">Update now</button></div><div class="wrap"><b>Presence Billing</b><button id="help" type="button">Help</button></div></header>
+<main id="app"><noscript><p>Turn on JavaScript to use this app.</p></noscript></main>
+<nav aria-label="Main" id="nav" hidden></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<dialog id="wait" aria-label="Please wait"></dialog>
+<script src="config.js?v=4.0"></script>
+<script src="reader.js?v=4.0"></script>
+<script src="app.js?v=4.0"></script>
+</body>
+</html>

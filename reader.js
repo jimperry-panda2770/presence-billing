@@ -75,6 +75,16 @@ var Reader = (function () {
     oc.putImageData(im, 0, 0); return out;
   }
 
+
+  /* Undoes mild blur: boosts what differs from a softened copy. */
+  function crisp(c, sg, amt) {
+    var w = c.width, h = c.height, x = c.getContext('2d', { willReadFrequently: true }), im = x.getImageData(0, 0, w, h), d = im.data, n = w * h, g = new Float32Array(n), t = new Float32Array(n), b = new Float32Array(n), i, r = Math.ceil(sg * 2.5), k = [], s = 0; for (i = -r; i <= r; i++) { var q = Math.exp(-i * i / (2 * sg * sg)); k.push(q); s += q; } k = k.map(function (v) { return v / s; });
+    for (i = 0; i < n; i++) g[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11;
+    for (var Y = 0; Y < h; Y++) for (var X = 0; X < w; X++) { var a = 0; for (i = -r; i <= r; i++) a += k[i + r] * g[Y * w + Math.min(w - 1, Math.max(0, X + i))]; t[Y * w + X] = a; }
+    for (Y = 0; Y < h; Y++) for (X = 0; X < w; X++) { a = 0; for (i = -r; i <= r; i++) a += k[i + r] * t[Math.min(h - 1, Math.max(0, Y + i)) * w + X]; b[Y * w + X] = a; }
+    var o = mk(w, h), ox = o.getContext('2d'), oi = ox.createImageData(w, h), od = oi.data; for (i = 0; i < n; i++) { var v = Math.max(0, Math.min(255, g[i] + amt * (g[i] - b[i]))); od[i * 4] = od[i * 4 + 1] = od[i * 4 + 2] = v; od[i * 4 + 3] = 255; } ox.putImageData(oi, 0, 0); return o;
+  }
+
   function turn(c, deg) {
     var side = deg % 180 !== 0, o = mk(side ? c.height : c.width, side ? c.width : c.height), x = o.getContext('2d');
     x.translate(o.width / 2, o.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2); return o;
@@ -166,6 +176,7 @@ var Reader = (function () {
     money.sort(function (a, b) { return a.x - b.x; });
     var cl = []; money.forEach(function (m) { var k = cl[cl.length - 1]; if (k && m.x - k.x < .035) { k.i.push(m); k.x = k.i.reduce(function (s, q) { return s + q.x; }, 0) / k.i.length; } else cl.push({ x: m.x, i: [m] }); });
     var pick = COLS.map(function (n, i) { return money.filter(function (m) { return Math.abs(m.x - CX[i]) < .034; }); }), fits = pick.filter(function (p) { return p.length; }).length;
+    f.seen = pick.map(function (p) { var o = {}; p.forEach(function (q) { var k = Math.round(q.v * 100); o[k] = (o[k] || 0) + 1; }); return o; });
     if (fits >= 6 && pick[0].length && pick[3].length) COLS.forEach(function (n, i) { var r = vote(pick[i].map(function (q) { return q.v.toFixed(2); })); f[n] = r ? { v: r.v, sure: r.n >= 2 && r.n === r.of } : { v: '', sure: false }; });
     else if (cl.length === 8) COLS.forEach(function (n, i) { var r = vote(cl[i].i.map(function (q) { return q.v.toFixed(2); })); f[n] = { v: r.v, sure: r.n >= 2 && r.n === r.of }; });
     else all.forEach(function (t) { if (f.charged) return; t.split('\n').forEach(function (l) { var a = (l.match(/\d{1,4}[.,]\d{2}(?!\d)/g) || []); if (!f.charged && a.length === 8) COLS.forEach(function (n, i) { f[n] = { v: a[i].replace(',', '.'), sure: false }; }); }); });
@@ -195,7 +206,7 @@ var Reader = (function () {
       var w = wordsAmount(t); if (w) wa.push(w);
       var m = t.match(/\b((?:[A-Z]{3,}) (?:[A-Z]\.? )?[A-Z]{3,})\s*(?:\n|$)/gm); if (m) m.forEach(function (q) { q = q.trim(); if (!/AMOUNT|NUMBER|COLOR|ORDER|AREA|CITY|AVE|PAY|TOP|ANGLE|PROTECTION|MSCK/.test(q)) payee.push(q); });
     });
-    var r = vote(nums); if (r) f.number = { v: r.v, sure: r.n === r.of && (r.n >= 2 || micr.indexOf(r.v) >= 0) };
+    var r = vote(nums); if (r) f.number = { v: r.v, sure: r.n === r.of && (r.n >= 2 || micr.indexOf(r.v) >= 0), part: r.n >= 2 && r.n > r.of / 2 };
     r = vote(ds); if (r) f.date = { v: r.v, sure: r.n >= 2 && r.n === r.of };
     r = vote(am); var w = vote(wa); if (r) f.amount = { v: r.v, sure: (w && +w.v === +r.v) || (r.n >= 2 && r.n === r.of) }; else if (w) f.amount = { v: (+w.v).toFixed(2), sure: false };
     var kn = names && names.payees ? passes.map(function (p) { return known(p.text, names.payees); }).filter(Boolean) : []; if (kn.length) { r = vote(kn); f.payee = { v: r.v, sure: r.n === r.of }; } else { r = vote(payee); if (r) f.payee = { v: r.v, sure: false }; }
@@ -203,19 +214,71 @@ var Reader = (function () {
     return f;
   }
 
+  var WANT = { stub: ['client', 'claim', 'provider', 'service', 'charged', 'allowed', 'other', 'paid', 'notCovered', 'deductible', 'copay', 'coinsurance'], check: ['number', 'date', 'amount', 'payee'] };
+  function quality(f, kind) { var n = 0; WANT[kind].forEach(function (k) { if (f[k] && f[k].v) n += f[k].sure ? 1 : .4; }); return n / WANT[kind].length; }
+  /* How crisp the print is, 0 to 100, whatever the light or contrast. */
+  function sharp(c) {
+    var z = Math.min(1, 2000 / Math.max(c.width, c.height)), w = Math.round(c.width * z), h = Math.round(c.height * z), t = mk(w, h), x = t.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h).data, V = [[], []], at = function (X, Y) { var i = (Y * w + X) * 4; return d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; };
+    for (var Y = 8; Y < h - 8; Y += 3) for (var X = 8; X < w - 8; X += 2) for (var k = 0; k < 2; k++) { var dx = k ? 0 : 1, dy = k ? 1 : 0, far4 = Math.abs(at(X - 3 * dx, Y - 3 * dy) - at(X + 3 * dx, Y + 3 * dy)); if (far4 < 45) continue; var a = Math.abs(at(X - dx, Y - dy) - at(X + dx, Y + dy)); V[k].push(Math.min(1.2, a / far4)); }
+    return Math.min.apply(null, V.map(function (v) { if (v.length < 100) return 0; v.sort(function (a, b) { return a - b; }); return Math.round(100 * v[Math.floor(v.length * .75)]); }));
+  }
+  async function once(page, kind, say, lists, again) {
+    var mode = kind === 'stub' ? 6 : 11, flipped = false; say(again ? 'Trying again' : 'Reading, first pass');
+    var A = await ocr(gray(page, true), mode);
+    if (!again && score(A.text, kind) < 3) { say('Turning the picture the right way up'); var p2 = turn(page, 180), A2 = await ocr(gray(p2, true), mode); if (score(A2.text, kind) > score(A.text, kind)) { A = A2; page = p2; flipped = true; } }
+    say('Reading, second pass'); var B = await ocr(gray(page, false), mode), passes = [A, B]; if (kind === 'stub') { say('Reading the amounts'); passes.push(await ocr(table(page), 11)); var cp = await cells(page, passes); if (cp) passes.push(cp); }
+    var parse = kind === 'stub' ? parseStub : parseCheck, f = parse(passes, lists), need = kind === 'stub' ? ['client', 'claim', 'provider', 'service', 'charged'] : ['number', 'date', 'amount', 'payee'];
+    if (need.some(function (n) { return !f[n] || !f[n].sure; })) { say('Reading, last pass'); passes.push(kind === 'stub' ? await ocr(gray(page, false), 4) : await ocr(upper(page), 11)); f = parse(passes, lists); }
+    if (kind === 'check' && !(f.number && f.number.sure)) { say('Reading the check number'); passes = passes.concat(await closeUp(page, passes)); f = parse(passes, lists); }
+    return { f: f, passes: passes, flipped: flipped };
+  }
+  /* Reads the check number again, close up and digits only, as two separate votes. */
+  async function closeUp(page, passes) {
+    var hit = null, lab = null; passes.forEach(function (p) { p.words.forEach(function (w) { if (w.y < .03 || w.y > .45) return; if (/^\W*\d{7}\W*$/.test(w.t)) hit = hit || [w.x, w.y]; if (/NUMBER/.test(w.t)) lab = [w.x - .03, w.y + .021 * page.width / page.height]; }); });
+    var at = hit || lab || [.578, .212], cw = Math.round(page.width * .115), ch = Math.round(page.width * .024), out = [];
+    for (var i = 0; i < 3; i++) {
+      var c = mk(cw * 3 + 60, ch * 3 + 60), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); if (i === 1) x.filter = 'blur(1.5px)'; x.drawImage(page, page.width * at[0] - cw / 2, page.height * at[1] - ch / 2, cw, ch, 30, 30, cw * 3, ch * 3); x.filter = 'none'; if (i === 2) c = crisp(c, 4, 2);
+      stretch(c); await worker.setParameters({ tessedit_char_whitelist: '0123456789' }); var r = await ocr(c, 7); await worker.setParameters({ tessedit_char_whitelist: '' }); var t = r.text.replace(/\D/g, ''); if (t.length === 7) out.push({ text: '', words: [{ t: t, x: at[0], y: at[1], c: 60 }] });
+    } return out;
+  }
+  function far(a, b) { a = squash(a); b = squash(b); var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j; for (i = 1; i <= a.length; i++) { var l = p[0]; p[0] = i; for (j = 1; j <= b.length; j++) { var t = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, l + (a[i - 1] === b[j - 1] ? 0 : 1)); l = t; } } return p[b.length]; }
+  /* The amounts must add up: Charged - Not covered = Allowed, and Allowed - the rest = Paid. Picks readings that do. */
+  function addsUp(runs) {
+    var S = COLS.map(function () { return {}; }); runs.forEach(function (r) { (r.f.seen || []).forEach(function (o, i) { Object.keys(o).forEach(function (k) { S[i][k] = (S[i][k] || 0) + o[k]; }); }); });
+    var top = function (i, zero) { var L = Object.keys(S[i]).map(function (k) { return [+k, S[i][k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 7); if (zero && !L.some(function (x) { return x[0] === 0; })) L.push([0, .4]); return L; }, C = top(0), best = null, any = function (i, v) { return S[i][v] || 0; };
+    top(3).forEach(function (pd) { if (pd[0] <= 0) return; top(2, 1).forEach(function (ot) { top(5, 1).forEach(function (de) { top(6, 1).forEach(function (cp) { top(7, 1).forEach(function (ci) {
+      var al = pd[0] + ot[0] + de[0] + cp[0] + ci[0]; C.forEach(function (ch) { var nc = ch[0] - al; if (nc < 0) return; var a = any(1, al), n = any(4, nc), sc = Math.min(3, ch[1]) + Math.min(3, pd[1]) + Math.min(3, a) * 1.5 + Math.min(3, n) * 1.5 + .3 * (Math.min(2, ot[1]) + Math.min(2, de[1]) + Math.min(2, cp[1]) + Math.min(2, ci[1])); if (!a && !n) return; if (!best || sc > best.sc) best = { sc: sc, both: a && n, v: [ch[0], al, ot[0], pd[0], nc, de[0], cp[0], ci[0]] }; }); }); }); }); }); });
+    return best;
+  }
+  /* Joins the readings and gives each box a confidence from 0 to 100. */
+  function settle(best, runs, kind, lists) {
+    var f = Object.assign({}, best.f), q = best.q;
+    var sum = kind === 'stub' && !f.balanced ? addsUp(runs) : null; if (sum) COLS.forEach(function (k, i) { f[k] = { v: (sum.v[i] / 100).toFixed(2), sure: false, sum: sum.both ? 88 : 50 }; });
+    WANT[kind].forEach(function (k) {
+      var x = f[k] && f[k].v ? Object.assign({}, f[k]) : null, others = runs.filter(function (r) { return r !== best && r.f[k] && r.f[k].v; }).map(function (r) { return r.f[k]; });
+      if (!x && others.length) { others.sort(function (a, b) { return (b.sure ? 1 : 0) - (a.sure ? 1 : 0); }); x = { v: others[0].v, sure: false }; }
+      if (!x) { f[k] = { v: '', sure: false, c: 0 }; return; }
+      var same = others.filter(function (o) { return o.v === x.v; }).length, diff = others.length - same;
+      if (k === 'provider') { var kn = (lists && lists.providers || []).map(function (n) { return [far(n, x.v), n]; }).sort(function (a, b) { return a[0] - b[0]; })[0]; if (kn && kn[0] <= 3) { if (kn[0]) { x.v = kn[1]; x.sure = false; x.near = true; } else x.v = kn[1]; } else x.fresh = true; }
+      var c = x.sure ? 98 : x.part ? 76 : 58; if (f.balanced && kind === 'stub' && ['client', 'claim', 'provider', 'service'].indexOf(k) < 0) c = 98; if (x.near) c = 80; if (x.sum) { x.c = x.sum; x.sure = x.sum >= 85; f[k] = x; return; } if (x.fresh) c -= 10; c += same * 8 - diff * 12; if (diff) x.sure = false;
+      c = Math.round(Math.max(10, Math.min(98, c * (.62 + .38 * Math.min(1, q / .9))))); x.c = c; if (c < 85) x.sure = false; f[k] = x;
+    }); return f;
+  }
+
   async function read(file, kind, say, lists) {
     var t0 = performance.now(), src = await load(file); say('Finding the paper');
     var q = findPaper(src), page = q ? warp(src, q.pts) : src; if (page.height > page.width) page = turn(page, -90);
     if (page.width < 1800) { var k = 1800 / page.width, b = mk(1800, Math.round(page.height * k)); b.getContext('2d').drawImage(page, 0, 0, b.width, b.height); page = b; }
-    var mode = kind === 'stub' ? 6 : 11; say('Reading, first pass');
-    var A = await ocr(gray(page, true), mode), flipped = false;
-    if (score(A.text, kind) < 3) { say('Turning the picture the right way up'); var p2 = turn(page, 180), A2 = await ocr(gray(p2, true), mode); if (score(A2.text, kind) > score(A.text, kind)) { A = A2; page = p2; flipped = true; } }
-    say('Reading, second pass'); var B = await ocr(gray(page, false), mode), passes = [A, B]; if (kind === 'stub') { say('Reading the amounts'); passes.push(await ocr(table(page), 11)); var cp = await cells(page, passes); if (cp) passes.push(cp); } var parse = kind === 'stub' ? parseStub : parseCheck, f = parse(passes, lists);
-    var need = kind === 'stub' ? ['client', 'claim', 'provider', 'service', 'charged'] : ['number', 'date', 'amount', 'payee'];
-    if (need.some(function (n) { return !f[n] || !f[n].sure; })) { say('Reading, last pass'); passes.push(kind === 'stub' ? await ocr(gray(page, false), 4) : await ocr(upper(page), 11)); f = parse(passes, lists); }
-    return { fields: f, page: page, passes: passes, info: { ms: Math.round(performance.now() - t0), size: src.original, paper: q ? Math.round(q.share * 100) : 0, flipped: flipped, passes: passes.length, words: score(passes.map(function (p) { return p.text; }).join('\n'), kind) } };
+    var flipped = false, sh = sharp(src), tries = kind !== 'stub' ? ['plain', 'crisp'] : sh >= 62 ? ['plain', 'crisp'] : ['crisp', 'plain', 'strong'], best = null, runs = [], keep = page;
+    for (var i = 0; i < tries.length; i++) {
+      if (i) say('Trying again with clearer print'); var p0 = tries[i] === 'plain' ? keep : tries[i] === 'crisp' ? crisp(keep, 2, 2.5) : crisp(keep, 3, 4), T0 = performance.now(), R = await once(p0, kind, say, lists, i > 0);
+      if (R.flipped) { keep = turn(keep, 180); flipped = true; } R.q = quality(R.f, kind); runs.push(R); if (!best || R.q > best.q) best = R; if (best.q >= (kind === 'stub' ? (sh >= 62 ? .5 : .8) : .74) || performance.now() - t0 > 40000) break;
+    }
+    var f = settle(best, runs, kind, lists), passes = best.passes;
+    return { fields: f, page: keep, passes: passes, info: { ms: Math.round(performance.now() - t0), size: src.original, paper: q ? Math.round(q.share * 100) : 0, flipped: flipped, passes: runs.length, words: Math.max.apply(null, runs.map(function (r) { return score(r.passes.map(function (p) { return p.text; }).join('\n'), kind); })), quality: Math.round(best.q * 100), sharp: sh } };
   }
   function stop() { var w = worker; worker = null; if (w) try { w.terminate(); } catch (e) { } }
-  return { start: start, stop: stop, read: read, _: { table: table, warp: warp, turn: turn, gray: gray, findPaper: findPaper, load: load } };
+  return { sharpOf: async function (b) { return sharp(await load(b)); }, start: start, stop: stop, read: read, _: { table: table, warp: warp, turn: turn, gray: gray, findPaper: findPaper, load: load } };
 })();
 

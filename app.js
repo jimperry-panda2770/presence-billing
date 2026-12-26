@@ -541,7 +541,7 @@ function camSteps() {
 }
 function topics() {
   var a = D.me.admin, T = [
-    ['start', 'Getting started', ['Presence Billing tracks each counseling session until its insurance check is mailed to Presence Counseling.', 'The usual order is: schedule the session, wait for the stub and check, enter the payment, put the check in the envelope, then mail the envelope.', 'The five buttons at the bottom are Home, Calendar, Add, Sessions and More. Enter a payment is at the top of Home.', 'More has Appearance, What\'s new, Credits and Sign out. Admins also have Records there.', 'The speaker button beside a title reads the page aloud with your phone\'s own voice. It only reads when you tap it.', 'The yellow Test copy bar means you are practicing. Nothing you do changes the real sheets.']],
+    ['start', 'Getting started', ['Presence Billing tracks each counseling session until its insurance check is mailed to Presence Counseling.', 'The usual order is: schedule the session, wait for the stub and check, enter the payment, put the check in the envelope, then mail the envelope.', 'The five buttons at the bottom are Home, Calendar, Add, Sessions and More. Enter a payment is at the top of Home.', 'More has Appearance, What\'s new, Credits and Sign out. Admins also have Records there.', 'The button beside a title, a letter A with sound waves, reads the page aloud with your phone\'s own voice. It only reads when you tap it.', 'The yellow Test copy bar means you are practicing. Nothing you do changes the real sheets.']],
     ['home', 'Home', HELP.home], ['calendar', 'Calendar', HELP.calendar],
     ['add', 'Schedule sessions', HELP.add, [['Walk me through scheduling', addTour]]],
     ['pay', 'Enter a payment', HELP.pay, [['Walk me through a payment', payTour]]],

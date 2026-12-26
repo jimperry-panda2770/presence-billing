@@ -6,6 +6,7 @@ const $ = (s, el = document) => el.querySelector(s), esc = s => String(s ?? '').
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(APP.id + '.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(APP.id + '.' + k, JSON.stringify(v)); return true; } catch { return false; } } };
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''));
 const ICONS = {
+  apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', info: 'M12 2.8a9.2 9.2 0 1 0 0 18.4a9.2 9.2 0 1 0 0-18.4M12 11v6M12 7.2v.1',
   look: 'M12 3a9 9 0 1 0 0 18c1.600 0 2-1 1.600-2.200c-.5-1.500.4-2.800 2-2.800h2.200c2 0 3.200-1.400 3.200-3.500c0-5.300-4-9.500-9-9.500M7.500 11.500h.1M10.500 7.500h.1M15 8h.1', refresh: 'M20 5v5h-5M20 10a8.200 8.200 0 1 0 .3 4', out: 'M14 4H5v16h9M10 12h11M17 8l4 4l-4 4',
   home: 'M4 11l8-7l8 7v9h-5v-6H9v6H4z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', add: 'M12 5v14M5 12h14', list: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', records: 'M3 6h7l2 3h9v11H3z',
   walk: 'M7 4l13 8l-13 8z',
@@ -113,7 +114,8 @@ function help(topics, lead = '', extra = []) {
     l.innerHTML = hit.map(([t, b]) => `<h3>${t}</h3>${b.map(p => `<p>${p}</p>`).join('')}`).join('') + nh.map(n => `<h3>${n[0]}</h3><p>${esc(n[1])}</p>`).join(''); $('#hn').hidden = !!(hit.length + nh.length); say(hit.length + nh.length ? `${hit.length + nh.length} found` : 'Nothing found');
   };
 }
-ACTIONS.credits = () => open('Credits', `<p class="by">Made by Jim Perry and Claude.</p><dl><dt>Jim Perry</dt><dd>The idea, the decisions and the testing</dd><dt>Claude</dt><dd>The design, code and writing. Claude is an AI made by Anthropic.</dd></dl>${APP.thanks ? `<p>${APP.thanks}</p>` : ''}${APP.more ? `<p><a class="btn" href="${esc(APP.more)}" target="_blank" rel="noopener">See more of our apps</a></p>` : ''}<p class="soft small">${APP.name}, version ${APP.version}</p>`);
+ACTIONS.apps = () => { if (!APP.more) return; const a = document.createElement('a'); a.href = APP.more; a.target = '_blank'; a.rel = 'noopener'; a.click(); };
+ACTIONS.credits = () => open('About this app', `<p class="by">Made by Jim Perry and Claude.</p><dl><dt>Jim Perry</dt><dd>The idea, the decisions and the testing</dd><dt>Claude</dt><dd>The design, code and writing. Claude is an AI made by Anthropic.</dd></dl>${APP.thanks ? `<p>${APP.thanks}</p>` : ''}${APP.more ? `<p><a class="btn" href="${esc(APP.more)}" target="_blank" rel="noopener">See more of our apps</a></p>` : ''}<p class="soft small">${APP.name}, version ${APP.version}</p>`);
 
 /* ---------- Updates: a new version downloads quietly, then waits for a yes ---------- */
 let reg = null, ready = null, wanted = false, cameFrom = null;

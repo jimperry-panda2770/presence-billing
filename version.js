@@ -5,16 +5,20 @@
 self.APP = {
   id: 'presence-billing',
   name: 'Presence Billing',
-  version: '4.2.1',
+  version: '4.2.2',
   url: 'https://jimperry-panda2770.github.io/presence-billing/',
   // The address that receives feedback. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
-  // The page that lists our public apps. Credits links to it.
+  // The page that lists our public apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   thanks: 'With thanks to Tesseract, which reads the photos right on your phone. Read aloud icon by Microsoft, from Fluent System Icons.',
   // Things an update needs an admin to do in Google. Admins see them when the app opens.
   tasks: [],
   notes: [
+    { version: '4.2.2', date: 'December 26, 2026', main: 'Our other apps are easier to find.', items: [
+      'More of our apps is now its own choice in the menu. It opens the list of all our apps.',
+      'Credits is now called About this app. It still shows who made it.'
+    ] },
     { version: '4.2.1', date: 'December 26, 2026', main: 'A clearer read aloud button.', items: [
       'The read aloud button is now a letter A with sound waves, so it doesn\u2019t look like a volume switch.'
     ] },

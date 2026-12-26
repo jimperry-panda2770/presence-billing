@@ -1,7 +1,7 @@
 // Keeps the app working without a signal, and holds an update back until the person says yes.
 importScripts('version.js');
 const PREFIX = APP.id + '-', CACHE = PREFIX + APP.version, READER = PREFIX + 'reader-7.0.0';
-const FILES = ['./', 'index.html', 'style.css', 'kit.css', 'version.js', 'config.js', 'kit.js', 'reader.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'style.css', 'kit.css', 'version.js', 'working.js', 'working.css', 'config.js', 'kit.js', 'reader.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));
 // Clears this app's old copies only: other apps at the same address keep theirs.
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

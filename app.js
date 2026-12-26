@@ -43,14 +43,9 @@ function ask(action, args, done, fail) {
   }, function (e) { trail('request failed: ' + action + ', ' + (e && e.name)); fail(action === 'load' ? 'The app couldn\'t reach Google. Check your connection and try again.' : 'The connection dropped before Google answered, so this may or may not have saved. Reload the app and check before trying again.', 'net'); });
 }
 /* Covers the whole screen while something is saving, so nothing else can be tapped. */
-function wait(text) {
-  var w = $('wait'); clearTimeout(wait.t); w.textContent = ''; w.append(el('div', { cls: 'spin', 'aria-hidden': 'true' }), el('p', { role: 'status', text: text }), el('p', { cls: 'soft', text: 'Keep this page open.' })); if (!w.open) w.showModal();
-  wait.t = setTimeout(function () { w.querySelector('[role=status]').textContent = 'Still working. Google can take up to a minute.'; }, 9000);
-}
-function waitDone(ok, then) {
-  var w = $('wait'); clearTimeout(wait.t); if (!ok) { if (w.open) w.close(); return then(); }
-  w.textContent = ''; w.append(el('div', { cls: 'tick', 'aria-hidden': 'true', text: '✓' }), el('p', { role: 'status', text: ok })); setTimeout(function () { if (w.open) w.close(); then(); }, 900);
-}
+// The covering message is in working.js
+function wait(text) { Working.show(text, true); }
+function waitDone(ok, then) { if (!ok) Working.off(); then(); if (ok) Working.done(ok); }
 function send(action, args, box, after) {
   if (busy) return; busy = true; var err = box.querySelector('.err[role=alert]'); if (err) err.textContent = ''; wait('Saving…');
   ask(action, args, function (r) { waitDone(r.note || 'Saved.', function () { busy = false; if (after) after(r); else { if (dlg.open) dlg.close(); go(view); } }); }, function (m, code) { waitDone('', function () { busy = false; if (code === 'signin') { if (dlg.open) dlg.close(); return signIn(m); } if (err) { err.textContent = m; err.scrollIntoView({ block: 'nearest' }); } else toast(m); }); });
@@ -63,7 +58,7 @@ function signIn(msg) {
   app.append(el('div', { cls: 'card' }, [el('h1', { tabindex: '-1', text: 'Sign in' }), el('p', { text: 'Use the Google account that is on the app\'s Users list. You stay signed in on this phone.' }), b, e, el('div', { cls: 'links' }, [btn('Help', function () { helpTo(); }), Kit.installed() ? null : btn('Put it on your phone', function () { Kit.ACTIONS.install(); }), btn('Appearance', function () { Kit.ACTIONS.look(); })])]));
   if (!CFG.script || !/\.apps\.googleusercontent\.com$/.test(CFG.client || '')) { e.textContent = 'The app isn\'t set up yet. Add the script address and client ID to config.js.'; return; }
   gis().then(function () {
-    google.accounts.id.initialize({ client_id: CFG.client, callback: function (r) { wait('Signing in…'); post({ action: 'login', credential: r.credential }).then(function (x) { waitDone('', function () { if (x && x.ok) { pass(x.session); D = x.data; role(); opened(); } else e.textContent = (x && x.error) || 'Sign-in did not finish. Try again.'; }); }, function () { waitDone('', function () { e.textContent = 'The app couldn\'t reach Google. Check your connection and try again.'; }); }); }, auto_select: false, ux_mode: 'popup' });
+    google.accounts.id.initialize({ client_id: CFG.client, callback: function (r) { wait('Signing in…'); post({ action: 'login', credential: r.credential }).then(function (x) { waitDone('', function () { if (x && x.ok) { pass(x.session); D = x.data; role(); opened(); Working.done('You\'re signed in.'); } else e.textContent = (x && x.error) || 'Sign-in did not finish. Try again.'; }); }, function () { waitDone('', function () { e.textContent = 'The app couldn\'t reach Google. Check your connection and try again.'; }); }); }, auto_select: false, ux_mode: 'popup' });
     google.accounts.id.renderButton(b, { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'rectangular', width: 260 });
   }, function () { e.textContent = 'Google\'s sign-in button didn\'t load. Check your connection, turn off any ad blocker for this page, then reload.'; });
   var h = app.querySelector('h1'); if (h) h.focus();
@@ -601,6 +596,5 @@ self.APP.checks = function () { return !D || !D.me.admin ? [] : D.users.filter(f
 var update = Kit.ACTIONS.update; Kit.ACTIONS.update = function (b) { if (busy) return toast('Still saving. Try again in a moment.'); (keepDraft() || Promise.resolve()).then(function () { update(b); }, function () { update(b); }); };
 $('talk').onclick = function () { Kit.ACTIONS.feedback(); };
 Kit.startUpdates(saw('version'));
-$('wait').addEventListener('cancel', function (e) { e.preventDefault(); });
 start();
 })();

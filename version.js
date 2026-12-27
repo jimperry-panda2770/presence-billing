@@ -5,7 +5,7 @@
 self.APP = {
   id: 'presence-billing',
   name: 'Presence Billing',
-  version: '4.4.0',
+  version: '4.5.0',
   // Shows the Tester checklist. Take this line out when the app moves to the real sheets.
   testing: true,
   url: 'https://jimperry-panda2770.github.io/presence-billing/',
@@ -17,6 +17,13 @@ self.APP = {
   // Things an update needs an admin to do in Google. Admins see them when the app opens.
   tasks: [],
   notes: [
+    { version: '4.5.0', date: 'December 26, 2026', main: 'Mail the envelope and mark its checks Mailed, all in the app.', items: [
+      'Mail the envelope, on Home, walks you through three steps: count the checks, weigh it, then seal and mail it.',
+      'The app says how many stamps it needs, and keeps your place while you go to the mailbox.',
+      'Every check in the envelope is marked Mailed with the date, in one tap. Past mailings lists each one, and can undo it.',
+      'After a mailing, the app helps you prepare the next envelope. It asks again when you enter the next payment if none is ready.',
+      { admin: 'Once a few envelopes have been weighed, Past mailings can suggest how many checks one stamp covers.' }
+    ] },
     { version: '4.4.0', date: 'December 26, 2026', main: 'The stub\u2019s amounts should fill in much more often.', items: [
       'The stub reader now finds the amount columns from the table itself. Before, it could miss them if the paper\u2019s edges looked a little different.',
       'Amounts that don\u2019t add up can\u2019t score above 70%, and a blurry photo can\u2019t show green boxes. Compare every box with the paper, whatever its color.',

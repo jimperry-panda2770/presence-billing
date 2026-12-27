@@ -2,6 +2,16 @@
 // Each line: a short id that never changes, what to do, and what should happen. Words in <b> are names on the screen, exactly as shown.
 // This file is public: never put names, numbers or amounts in it.
 APP.tests = {
+  '4.5.0': [
+    ['home', 'On Home, look at the number of checks waiting to be mailed.', 'It matches the checks you have.'],
+    ['ready', 'If you see <b>Prepare an envelope</b>, tap it and follow the steps. Then tap <b>Envelope ready</b>.', 'The picture and steps match how you do it, and Home no longer asks.'],
+    ['count', 'Tap <b>Mail the envelope</b>. Untick one check, then tick it again.', 'The count and total change each time.'],
+    ['weigh', 'In step 2, type 0.9, then 1.4, then 3.5.', 'It says one stamp, then a second stamp, then the post office counter.'],
+    ['kept', 'Go to step 3, then tap <b>Not mailed yet</b>. Close the app and open it again.', 'Home asks whether it’s in the mailbox, and <b>Finish mailing</b> takes you back to step 3.'],
+    ['mark', 'On the test copy, mark the checks as mailed.', 'It says how many were marked. Home shows none of them waiting.'],
+    ['next', 'Tap <b>Later</b>, then <b>Enter a payment</b>.', 'It asks whether an envelope is ready.'],
+    ['undo', 'On Home, tap <b>Past mailings</b>. Open the newest one, then tap <b>Undo this mailing</b>.', 'The checks are waiting to be mailed again.']
+  ],
   '4.4.0': [
     ['stub', 'Tap <b>Enter a payment</b>, then <b>Take both photos</b>. Use a real stub and check.', 'Most of the 12 stub boxes fill in.'],
     ['compare', 'Compare every box with the paper, even the green ones.', 'The amounts are right and in the right boxes. A wrong amount in a green box is an issue to report.'],

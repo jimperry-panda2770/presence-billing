@@ -5,7 +5,9 @@
 self.APP = {
   id: 'presence-billing',
   name: 'Presence Billing',
-  version: '4.3.0',
+  version: '4.4.0',
+  // Shows the Tester checklist. Take this line out when the app moves to the real sheets.
+  testing: true,
   url: 'https://jimperry-panda2770.github.io/presence-billing/',
   // The address that receives feedback. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -15,6 +17,12 @@ self.APP = {
   // Things an update needs an admin to do in Google. Admins see them when the app opens.
   tasks: [],
   notes: [
+    { version: '4.4.0', date: 'December 26, 2026', main: 'The stub\u2019s amounts should fill in much more often.', items: [
+      'The stub reader now finds the amount columns from the table itself. Before, it could miss them if the paper\u2019s edges looked a little different.',
+      'Amounts that don\u2019t add up can\u2019t score above 70%, and a blurry photo can\u2019t show green boxes. Compare every box with the paper, whatever its color.',
+      'More has a Tester checklist. It lists what to try in each version, and you can mark each one good or report an issue.',
+      { admin: 'The photo problem report now shows how the table was found, and the version of both the app and the Google side.' }
+    ] },
     { version: '4.3.0', date: 'December 26, 2026', main: 'A clear message shows until everything is finished.', items: [
       'Saving now ends with a message that stays long enough to read.',
       'Feedback and checking for updates show the same message.'

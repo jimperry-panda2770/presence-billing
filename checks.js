@@ -2,6 +2,13 @@
 // Each line: a short id that never changes, what to do, and what should happen. Words in <b> are names on the screen, exactly as shown.
 // This file is public: never put names, numbers or amounts in it.
 APP.tests = {
+  '4.6.0': [
+    ['more', 'Tap <b>More</b>. If you’re an admin, open <b>Records</b>.', 'Admins see <b>Setup and go live</b>, <b>Backups</b> and <b>Rows to check</b>. Everyone else has no Records.'],
+    ['compare', 'Admins: open <b>Setup and go live</b>. The primary admin can tap <b>Compare now</b>.', 'It lists payments that only the test copy has. Backup admins are told who can do this.'],
+    ['stop', 'Primary admin: go to step 2 and tap <b>Back up and go live</b> without ticking the boxes. Don’t tick them until everyone is ready.', 'It asks you to tick both boxes, and nothing changes.'],
+    ['backup', 'Admins: open <b>Backups</b> and tap <b>Back up now</b>.', 'It’s added to the list. The links open for the primary admin only.'],
+    ['typed', 'Admins: type a new row in the test copy of the register, with a child, a date and a therapist. In the app, tap <b>More</b>, then <b>Refresh</b>.', 'Home says a row needs an ID. After you confirm it, the session shows on the calendar.']
+  ],
   '4.5.0': [
     ['home', 'On Home, look at the number of checks waiting to be mailed.', 'It matches the checks you have.'],
     ['ready', 'If you see <b>Prepare an envelope</b>, tap it and follow the steps. Then tap <b>Envelope ready</b>.', 'The picture and steps match how you do it, and Home no longer asks.'],

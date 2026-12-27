@@ -55,3 +55,4 @@ dialog#wait{width:min(20rem,calc(100% - 2rem));text-align:center;padding:1.6rem 
 
 :is(html[data-text=xl],html[data-text=xxl]) :is(.tag,button){white-space:normal;overflow-wrap:anywhere}html[data-text=xl] nav button{font-size:.7rem}html[data-text=xxl] nav button{font-size:.6rem}.links{margin-top:.6rem}
 html[data-text=xxl] .top{flex-wrap:wrap}html[data-text=xxl] .top h1{flex:1 1 60%;overflow-wrap:anywhere}
+#app a,#dlg a{color:var(--main);display:inline-block;padding:.3rem .5rem .3rem 0}

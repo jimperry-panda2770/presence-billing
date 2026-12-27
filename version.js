@@ -5,8 +5,8 @@
 self.APP = {
   id: 'presence-billing',
   name: 'Presence Billing',
-  version: '4.5.0',
-  // Shows the Tester checklist. Take this line out when the app moves to the real sheets.
+  version: '4.6.0',
+  // Shows the Tester checklist. It turns off by itself once the app uses the real sheets.
   testing: true,
   url: 'https://jimperry-panda2770.github.io/presence-billing/',
   // The address that receives feedback. It can only add feedback, never show it.
@@ -17,6 +17,14 @@ self.APP = {
   // Things an update needs an admin to do in Google. Admins see them when the app opens.
   tasks: [],
   notes: [
+    { version: '4.6.0', date: 'December 26, 2026', main: 'Everything needed to start using the real sheets.', items: [
+      'If a row typed into the register can\u2019t be mailed yet, Mail the envelope says so.',
+      'The menu is easier to read at the largest text sizes.',
+      { admin: 'Setup, under More and Records, compares the test copies with the real sheets, backs them up and goes live. Only the primary admin can switch.' },
+      { admin: 'After going live, Home lists payments you entered while testing, with the details to type from. Nothing is copied for you.' },
+      { admin: 'Backups has a Back up now button. The app also makes one before going live and after a major update.' },
+      { admin: 'Rows typed or copied straight into the register show on Home, so you can give each one an ID.' }
+    ] },
     { version: '4.5.0', date: 'December 26, 2026', main: 'Mail the envelope and mark its checks Mailed, all in the app.', items: [
       'Mail the envelope, on Home, walks you through three steps: count the checks, weigh it, then seal and mail it.',
       'The app says how many stamps it needs, and keeps your place while you go to the mailbox.',

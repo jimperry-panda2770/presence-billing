@@ -2,6 +2,11 @@
 // Each line: a short id that never changes, what to do, and what should happen. Words in <b> are names on the screen, exactly as shown.
 // This file is public: never put names, numbers or amounts in it.
 APP.tests = {
+  '4.6.1': [
+    ['envelope', 'Tap <b>Prepare an envelope</b>, then <b>Envelope ready</b>.', 'It says the envelope is ready, and Home no longer asks.'],
+    ['mail', 'Tap <b>Mail the envelope</b>, mark the checks as mailed, then undo it from <b>Past mailings</b>.', 'Both save, and the checks are waiting again.'],
+    ['visited', 'Tap a past session that is waiting for payment, then tap <b>Visited</b>.', 'It shows Visited, waiting for payment. <b>Take back Visited</b> undoes it.']
+  ],
   '4.6.0': [
     ['more', 'Tap <b>More</b>. If you’re an admin, open <b>Records</b>.', 'Admins see <b>Setup and go live</b>, <b>Backups</b> and <b>Rows to check</b>. Everyone else has no Records.'],
     ['compare', 'Admins: open <b>Setup and go live</b>. The primary admin can tap <b>Compare now</b>.', 'It lists payments that only the test copy has. Backup admins are told who can do this.'],

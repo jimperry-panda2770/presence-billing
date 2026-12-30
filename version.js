@@ -5,7 +5,7 @@
 self.APP = {
   id: 'presence-billing',
   name: 'Presence Billing',
-  version: '4.6.0',
+  version: '4.6.1',
   // Shows the Tester checklist. It turns off by itself once the app uses the real sheets.
   testing: true,
   url: 'https://jimperry-panda2770.github.io/presence-billing/',
@@ -17,6 +17,11 @@ self.APP = {
   // Things an update needs an admin to do in Google. Admins see them when the app opens.
   tasks: [],
   notes: [
+    { version: '4.6.1', date: 'December 29, 2026', main: 'Fixes marking an envelope ready.', items: [
+      'Envelope ready and Undo this mailing save again. The sheet was refusing a word the app used.',
+      'The app knows the Visited status. Tap a past session, then Visited, to confirm that it took place.',
+      'If the sheet refuses something, the message now says so.'
+    ] },
     { version: '4.6.0', date: 'December 26, 2026', main: 'Everything needed to start using the real sheets.', items: [
       'If a row typed into the register can\u2019t be mailed yet, Mail the envelope says so.',
       'The menu is easier to read at the largest text sizes.',

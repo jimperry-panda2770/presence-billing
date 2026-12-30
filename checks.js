@@ -2,6 +2,10 @@
 // Each line: a short id that never changes, what to do, and what should happen. Words in <b> are names on the screen, exactly as shown.
 // This file is public: never put names, numbers or amounts in it.
 APP.tests = {
+  '4.8.1': [
+    ['onesession', 'Open a paid session and tap <b>Show private details</b>. Close it, then open a different session.', 'The second session is covered.'],
+    ['names', 'Look at Claim for and Pay to in a paid session, before you tap <b>Show private details</b>.', 'Both say Hidden.']
+  ],
   '4.8.0': [
     ['back', 'Tap <b>Sessions</b>, then a session. Press your phone\u2019s Back button twice.', 'The session closes, then you\u2019re on Home.'],
     ['typed', 'Open a past session that is waiting for payment. Type a follow-up note, then press Back.', 'It asks whether to keep going or leave without saving. <b>Keep going</b> still has your note.'],

@@ -5,7 +5,7 @@
 self.APP = {
   id: 'presence-billing',
   name: 'Presence Billing',
-  version: '4.7.0',
+  version: '4.8.0',
   // Shows the Tester checklist. It turns off by itself once the app uses the real sheets.
   testing: true,
   url: 'https://jimperry-panda2770.github.io/presence-billing/',
@@ -17,6 +17,12 @@ self.APP = {
   // Things an update needs an admin to do in Google. Admins see them when the app opens.
   tasks: [],
   notes: [
+    { version: '4.8.0', date: 'December 29, 2026', main: 'Your phone\u2019s Back button works inside the app.', items: [
+      'Back goes to the screen before this one, closes pop-ups, and goes back a step when you\u2019re entering a payment or mailing. It asks first if something you typed isn\u2019t saved. On Home, press it twice to leave.',
+      'Claim numbers, subscriber IDs, dates of birth and amounts are covered until you tap Show private details. More, then Private details, can keep them shown on this phone.',
+      'Sessions starts with today and what\u2019s coming up. Choose another order, or show one month.',
+      'Type a month in the search, such as January or January 2027.'
+    ] },
     { version: '4.7.0', date: 'December 29, 2026', main: 'Feedback has a plain Comment choice.', items: [
       'Under Feedback, choose Comment when it isn’t an idea, a problem or a question.'
     ] },

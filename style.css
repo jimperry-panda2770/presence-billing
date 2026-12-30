@@ -56,3 +56,7 @@ dialog#wait{width:min(20rem,calc(100% - 2rem));text-align:center;padding:1.6rem 
 :is(html[data-text=xl],html[data-text=xxl]) :is(.tag,button){white-space:normal;overflow-wrap:anywhere}html[data-text=xl] nav button{font-size:.7rem}html[data-text=xxl] nav button{font-size:.6rem}.links{margin-top:.6rem}
 html[data-text=xxl] .top{flex-wrap:wrap}html[data-text=xxl] .top h1{flex:1 1 60%;overflow-wrap:anywhere}
 #app a,#dlg a{color:var(--main);display:inline-block;padding:.3rem .5rem .3rem 0}
+/* Private details stay covered until someone taps. The first rule covers, the others uncover. */
+.pv-v{display:none}:root[data-pv] .pv-v{display:inline}:root[data-pv] .pv-h{display:none}.pv .pv-h{color:var(--soft);font-style:italic}:root[data-pv=always] .eye{display:none}
+:root:not([data-pv]) .shy:not(:focus){-webkit-text-security:disc}:root:not([data-pv]) .shy[type=date]:not(:focus)::-webkit-datetime-edit,:root:not([data-pv]) .shy[type=date]:not(:focus)::-webkit-date-and-time-value{opacity:0}
+#leave{max-width:min(26rem,calc(100vw - 2rem));margin:auto;border:2px solid var(--line);border-radius:14px;padding:1rem;background:var(--card);color:var(--ink)}#leave::backdrop{background:rgb(0 0 0/.6)}#leave h2{margin:0 0 .4rem}#leave h2:focus{outline:none}#leave button{display:block;width:100%;margin:.4rem 0}

@@ -2,6 +2,15 @@
 // Each line: a short id that never changes, what to do, and what should happen. Words in <b> are names on the screen, exactly as shown.
 // This file is public: never put names, numbers or amounts in it.
 APP.tests = {
+  '4.8.0': [
+    ['back', 'Tap <b>Sessions</b>, then a session. Press your phone\u2019s Back button twice.', 'The session closes, then you\u2019re on Home.'],
+    ['typed', 'Open a past session that is waiting for payment. Type a follow-up note, then press Back.', 'It asks whether to keep going or leave without saving. <b>Keep going</b> still has your note.'],
+    ['pay', 'Start a payment with <b>Type it in instead</b> and fill in a few boxes. Press Back, then tap <b>Type it in instead</b> again.', 'What you entered is still there.'],
+    ['leave', 'On Home, press Back once and read the message. Then press it again.', 'The first press says to press again. The second leaves the app.'],
+    ['cover', 'Open a paid session. Tap <b>Show private details</b>, then switch to another app and come back.', 'The claim and amounts show when you tap, and are covered again when you come back.'],
+    ['order', 'Open <b>Sessions</b> and look at the first few.', 'Today and upcoming sessions come first.'],
+    ['month', 'In the search box, type January. Then choose a year.', 'Only that January shows.']
+  ],
   '4.7.0': [
     ['comment', 'Tap the speech bubble at the top. Choose <b>Comment</b>, write a few words and tap <b>Send</b>.', 'It says it was sent, and it’s kept as a Comment.']
   ],

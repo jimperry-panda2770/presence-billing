@@ -6,6 +6,7 @@ const $ = (s, el = document) => el.querySelector(s), esc = s => String(s ?? '').
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(APP.id + '.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(APP.id + '.' + k, JSON.stringify(v)); return true; } catch { return false; } } };
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''));
 const ICONS = {
+  eye: 'M2.500 12c2.500-4.500 5.700-6.700 9.500-6.700s7 2.200 9.500 6.700c-2.500 4.500-5.700 6.700-9.500 6.700S5 16.500 2.500 12zM12 14.800a2.800 2.800 0 1 0 0-5.600a2.800 2.800 0 0 0 0 5.600z',
   apps: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', info: 'M12 2.8a9.2 9.2 0 1 0 0 18.4a9.2 9.2 0 1 0 0-18.4M12 11v6M12 7.2v.1',
   look: 'M12 3a9 9 0 1 0 0 18c1.600 0 2-1 1.600-2.200c-.5-1.500.4-2.800 2-2.800h2.200c2 0 3.200-1.400 3.200-3.500c0-5.300-4-9.500-9-9.500M7.500 11.500h.1M10.500 7.500h.1M15 8h.1', refresh: 'M20 5v5h-5M20 10a8.200 8.200 0 1 0 .3 4', out: 'M14 4H5v16h9M10 12h11M17 8l4 4l-4 4',
   home: 'M4 11l8-7l8 7v9h-5v-6H9v6H4z', calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5', add: 'M12 5v14M5 12h14', list: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3', records: 'M3 6h7l2 3h9v11H3z',

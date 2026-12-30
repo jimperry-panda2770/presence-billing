@@ -53,3 +53,5 @@ html[data-text=large] { font-size: 118%; } html[data-text=xl] { font-size: 136%;
 #ksheet summary .tag { display: inline-block; white-space: nowrap; } html[data-text=xl] #ksheet summary:has(.tally), html[data-text=xxl] #ksheet summary:has(.tally) { flex-wrap: wrap; } html[data-text=xl] #ksheet .tally, html[data-text=xxl] #ksheet .tally { flex-basis: 100%; padding-left: 1.2rem; }
 /* Larger text: a menu row's detail goes under its name, so neither is squeezed */
 :is(html[data-text=xl], html[data-text=xxl]) #ksheet .line { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; } :is(html[data-text=xl], html[data-text=xxl]) #ksheet .line small { grid-column: 2; text-align: left; margin: 0; } html[data-text=xxl] #ksheet .line span { overflow-wrap: normal; hyphens: none; }
+/* The four kinds of feedback sit two by two, so the words fit at every text size */
+#ksheet fieldset.seg:has([name=kind]) { display: grid; grid-template-columns: 1fr 1fr; } #ksheet fieldset.seg:has([name=kind]) legend { grid-column: 1/-1; } #ksheet fieldset.seg:has([name=kind]) label { border: 2px solid var(--e); margin: 0 -2px -2px 0; }

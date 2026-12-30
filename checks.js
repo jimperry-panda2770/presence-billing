@@ -2,6 +2,9 @@
 // Each line: a short id that never changes, what to do, and what should happen. Words in <b> are names on the screen, exactly as shown.
 // This file is public: never put names, numbers or amounts in it.
 APP.tests = {
+  '4.7.0': [
+    ['comment', 'Tap the speech bubble at the top. Choose <b>Comment</b>, write a few words and tap <b>Send</b>.', 'It says it was sent, and it’s kept as a Comment.']
+  ],
   '4.6.1': [
     ['envelope', 'Tap <b>Prepare an envelope</b>, then <b>Envelope ready</b>.', 'It says the envelope is ready, and Home no longer asks.'],
     ['mail', 'Tap <b>Mail the envelope</b>, mark the checks as mailed, then undo it from <b>Past mailings</b>.', 'Both save, and the checks are waiting again.'],

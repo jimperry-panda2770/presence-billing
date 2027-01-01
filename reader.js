@@ -179,7 +179,7 @@ var Reader = (function () {
   var KEYS = { stub: /Explanation|Benefits|Medical|Claim|Provider|Deductible|Charged|Covered|Excellus|Remarks/gi, check: /JPMorgan|Chase|Rochester|DOLLARS|AMOUNT|ORDER|Authorized|Signature|Hundred|invalid|Excellus|nonprofit/gi };
   function score(text, kind) { var s = {}; (text.match(KEYS[kind]) || []).forEach(function (k) { s[k.toLowerCase()] = 1; }); return Object.keys(s).length; }
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-  function dates(t) { var o = [], m, re = /(\d{1,2})\s?\/\s?(\d{1,2})\s?\/\s?(20\d{2})/g; t = t.replace(/(\d{2})[\/1Il|](\d{2})[\/1Il|](20\d{2})(?!\d)/g, '$1/$2/$3'); while ((m = re.exec(t))) if (+m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) o.push(pad(+m[1]) + '/' + pad(+m[2]) + '/' + m[3]); return o; }
+  function dates(t) { var o = [], m, re = /(?<![\d.,$])(\d{1,2})(?:\s?[\/\-–]\s?|\s)(\d{1,2})(?:\s?[\/\-–]\s?|\s)(20\d{2})(?!\d)/g; t = t.replace(/(\d{2})[\/1Il|](\d{2})[\/1Il|](20\d{2})(?!\d)/g, '$1/$2/$3'); while ((m = re.exec(t))) if (+m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) o.push(pad(+m[1]) + '/' + pad(+m[2]) + '/' + m[3]); return o; }
   function vote(a) { var c = {}, b = null; a.filter(Boolean).forEach(function (v) { c[v] = (c[v] || 0) + 1; if (!b || c[v] > c[b]) b = v; }); return b ? { v: b, n: c[b], of: a.filter(Boolean).length } : null; }
   var CX = [.27, .363, .449, .532, .617, .695, .772, .853];
   var COLS = ['charged', 'allowed', 'other', 'paid', 'notCovered', 'deductible', 'copay', 'coinsurance'];

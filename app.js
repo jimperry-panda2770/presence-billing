@@ -76,10 +76,17 @@ function open(title, kids) {
 dlg.addEventListener('close', function () { cover(); camOff(); dlg.classList.remove('big'); if (back && document.contains(back)) back.focus(); else { var h = app.querySelector('h1'); if (h) h.focus(); } });
 dlg.addEventListener('cancel', function (e) { if (busy) e.preventDefault(); });
 var fid = 0;
+/* A money box fills from the cents up, so 19222 shows as 192.22. */
+function asMoney(i) {
+  var show = function (d) { i.value = d ? (parseInt(d, 10) / 100).toFixed(2) : ''; };
+  if (i.value !== '' && !isNaN(+i.value)) i.value = (+i.value).toFixed(2);
+  i.setAttribute('inputmode', 'numeric');
+  i.addEventListener('input', function () { show(i.value.replace(/\D/g, '').slice(0, 9)); });
+}
 function field(label, name, val, o) {
   o = o || {}; var id = 'f' + (++fid), i;
   if (o.opts) { i = el('select', { id: id, name: name }); o.opts.forEach(function (x) { var v = Array.isArray(x) ? x : [x, x]; i.append(el('option', { value: v[0], text: v[1] })); }); i.value = val === undefined ? '' : val; if (i.selectedIndex < 0) i.selectedIndex = 0; }
-  else { i = el(o.area ? 'textarea' : 'input', { id: id, name: name }); if (!o.area) i.type = o.type || 'text'; i.value = val === undefined || val === null ? '' : val; if (o.mode) i.setAttribute('inputmode', o.mode); i.autocomplete = 'off'; if (o.max) i.maxLength = o.max; if (o.list) i.setAttribute('list', o.list); if (o.min) i.min = o.min; }
+  else { i = el(o.area ? 'textarea' : 'input', { id: id, name: name }); if (!o.area) i.type = o.type || 'text'; i.value = val === undefined || val === null ? '' : val; if (o.mode) i.setAttribute('inputmode', o.mode); i.autocomplete = 'off'; if (o.money) asMoney(i); if (o.max) i.maxLength = o.max; if (o.list) i.setAttribute('list', o.list); if (o.min) i.min = o.min; }
   if (o.change) i.addEventListener('change', o.change); var d = el('div', {}, [el('label', { 'for': id, text: label }), i]); if (o.hint) { d.append(el('p', { cls: 'soft', id: id + 'h', text: o.hint })); i.setAttribute('aria-describedby', id + 'h'); } return d;
 }
 function check(label, name, on, value) { var i = el('input', { type: 'checkbox', name: name }); i.checked = !!on; if (value) i.value = value; return el('label', { cls: 'opt' }, [i, el('span', { text: label })]); }
@@ -386,7 +393,7 @@ function photos() {
       i.value = ''; waitDone('', function () { me.gallery = true; saw('gallery', '1'); if (L.length === 1) return take(k || (me.stub && !me.check && !me.noCheck ? 'check' : 'stub'), L[0].b, 'gallery'); L.sort(function (a, b) { return a.t - b.t; }); me.swapped = false; me.noCheck = false; nc.firstChild.checked = false; me.stub = me.check = null; take('stub', L[0].b, 'gallery'); take('check', L[1].b, 'gallery'); });
     }, function (e) { trail('copy failed: ' + (e && e.name)); i.value = ''; waitDone('', function () { bm.textContent = 'Your phone wouldn\'t share that picture. If it is only stored online, open it in your gallery and save it to the phone first. Or take the photo here.'; }); }); }
   function pick(t, k, many) { var i = el('input', { type: 'file', accept: 'image/*', 'aria-label': t + (k ? ', ' + k : '') }); i.multiple = !!many; i.onchange = function () { chosen(i, k); }; return el('span', { cls: 'pick' }, [i, el('span', { cls: 'btn', 'aria-hidden': 'true', text: t })]); }
-  app.append(el('section', { cls: 'card', 'aria-label': 'Add both photos' }, [el('h2', { style: 'margin-top:0', text: 'Add your photos' }), live ? el('p', { text: 'Take the stub, then the check. The photos never go to your gallery.' }) : null, live ? btn('Take both photos', function () { if (me.stub || me.check) { me.stub = me.check = null; } shootOne('stub', function () { if (me.noCheck) return; shootOne('check'); }); }, 'main') : null, pick('Choose from gallery', '', true), btn('Photo help', function () { helpTo('photos'); }), bm]));
+  var add = el('section', { cls: 'card', 'aria-label': 'Add both photos' }, [el('h2', { style: 'margin-top:0', text: 'Add your photos' }), live ? el('p', { text: 'Take the stub, then the check. The photos never go to your gallery.' }) : null, live ? btn('Take both photos', function () { if (me.stub || me.check) { me.stub = me.check = null; } shootOne('stub', function () { if (me.noCheck) return; shootOne('check'); }); }, 'main') : null, pick('Choose from gallery', '', true), btn('Photo help', function () { helpTo('photos'); })]); app.append(add, bm);
   ['stub', 'check'].forEach(function (k) {
     var st = el('p', { role: 'status' }), im = el('div'), shoot = live ? btn('Take a photo', function () { shootOne(k); }) : null; if (shoot) shoot.setAttribute('aria-label', 'Take a photo of the ' + k);
     var c = el('section', { cls: 'card', 'aria-label': k === 'stub' ? 'Stub photo' : 'Check photo' }, [el('h2', { style: 'margin-top:0', text: k === 'stub' ? 'Stub' : 'Check, front side' }), st, im, el('div', {}, [shoot, pick('Choose a picture', k)])]); app.append(c); var again = live ? btn('Retake the ' + k, function () { shootOne(k); }, 'main') : el('span'); again.hidden = true; st.after(again); T[k] = { c: c, st: st, im: im, again: again };
@@ -395,7 +402,7 @@ function photos() {
   function ready() { return me.stub && (me.noCheck || me.check); }
   function here() { return P === me && document.contains(next); }
   function draw() {
-    if (!here()) return; T.check.c.hidden = me.noCheck;
+    if (!here()) return; T.check.c.hidden = me.noCheck; add.hidden = !!ready();
     ['stub', 'check'].forEach(function (k) {
       var x = me[k], t = T[k], msg = !x ? 'No photo yet.' : x.wait ? x.wait + '…' : x.err ? x.err : x.fields ? told(x, k) : x.tries >= 2 ? 'The app closed while reading this photo.' : ready() ? 'Waiting to be read…' : 'Photo saved. Reading starts after you add the ' + (k === 'stub' ? 'check' : 'stub') + '.', pic = x && (x.img || x.blob);
       if (t.st.textContent !== msg) t.st.textContent = msg; t.st.className = x && x.err ? 'err' : x && x.fields ? 'tag ' + (poor(x, k) ? 't-bad' : weak(x) ? 't-ck' : 't-ok') : ''; t.st.style.whiteSpace = 'normal'; t.again.hidden = !(x && x.fields && live && (poor(x, k) || weak(x))); if (t.shown !== pic) { t.shown = pic; t.im.textContent = ''; if (pic) t.im.append(shot(pic, k)); }
@@ -410,15 +417,33 @@ function photos() {
   function take(k, f, how) { me.was = null; me[k] = { blob: f, tries: 0 }; trail(k + ': got ' + Math.round(f.size / 1024) + ' KB, ' + how); keepDraft(); draw(); work(); }
   /* Reads one photo at a time, and only after both are taken, to keep memory low while the camera is open. */
   function work() {
-    if (me.busy || !here() || me.v || !ready()) return; var k = ['stub', 'check'].filter(function (n) { var x = me[n]; return x && x.blob && !x.fields && !x.err && x.tries < 2 && !(n === 'check' && me.noCheck); })[0]; if (!k) return quiet();
-    var x = me[k]; x.tries++; me.busy = true; window.READER_MAX = x.tries > 1 ? 2000 : 2600; x.wait = 'Getting the text reader ready. The first time takes longer'; draw(); trail(k + ': reading, try ' + x.tries);
-    keepDraft().then(loadReader).then(function () { return Reader.read(x.blob, k, function (t) { x.wait = t; draw(); }, { clients: [].concat.apply([], D.clients.map(function (c) { return names(c.id); })), payees: D.payees, providers: Object.keys(D.sessions.reduce(function (o, s) { if (s.provider) o[s.provider] = 1; return o; }, {})) }); }).then(function (r) {
-      trail(k + ': read in ' + Math.round(r.info.ms / 1000) + 's, ' + r.info.size + ', paper ' + r.info.paper + '%'); if (r.info.words < 2 && k === 'stub' && !me.swapped && me.check && me.check.blob && !me.noCheck) { me.swapped = true; me.stub = me.check; me.check = x; me.stub.tries = x.tries = 0; trail('photos were in the other order'); return; } x.odd = r.info.words < 2;
+    if (me.busy || !here() || me.v || !ready()) return; var k = ['stub', 'check'].filter(function (n) { var x = me[n]; return x && x.blob && !x.fields && !x.err && x.tries < 2 && !(n === 'check' && me.noCheck); })[0]; if (!k) { readingDone(); return quiet(); }
+    var x = me[k]; x.tries++; me.busy = true; window.READER_MAX = x.tries > 1 ? 2000 : 2600; x.wait = 'Getting the text reader ready. The first time takes longer'; var run = x.run = {}; reading(k, x.wait, stop); draw(); trail(k + ': reading, try ' + x.tries);
+    keepDraft().then(loadReader).then(function () { if (x.run !== run) throw new Error('stopped'); return Reader.read(x.blob, k, function (t) { if (x.run !== run) return; x.wait = t; reading(k, t, stop); draw(); }, { clients: [].concat.apply([], D.clients.map(function (c) { return names(c.id); })), payees: D.payees, providers: Object.keys(D.sessions.reduce(function (o, s) { if (s.provider) o[s.provider] = 1; return o; }, {})) }); }).then(function (r) {
+      if (x.run !== run) return; if (me.was) me.late = true; trail(k + ': read in ' + Math.round(r.info.ms / 1000) + 's, ' + r.info.size + ', paper ' + r.info.paper + '%'); if (r.info.words < 2 && k === 'stub' && !me.swapped && me.check && me.check.blob && !me.noCheck) { me.swapped = true; me.stub = me.check; me.check = x; me.stub.tries = x.tries = 0; trail('photos were in the other order'); return; } x.odd = r.info.words < 2;
       var F = (k === 'stub' ? ['client', 'claim', 'provider', 'service', 'charged', 'allowed', 'other', 'paid', 'notCovered', 'deductible', 'copay', 'coinsurance'] : ['payee', 'number', 'date', 'amount']).map(function (n) { return r.fields[n] || {}; }); return small(r.page).then(function (b) { x.img = b; x.blob = null; x.fields = r.fields; x.of = F.length; var got = F.filter(function (f) { return f.v; }); x.filled = got.length; x.avg = got.length ? Math.round(got.reduce(function (n, f) { return n + f.c; }, 0) / got.length) : 0; trail(k + ': filled ' + x.filled + ' of ' + x.of + ', confidence ' + x.avg + '%, sharpness ' + r.info.sharp + ', tries ' + r.info.passes + ', shape ' + r.info.shape + (r.info.columns ? ', columns ' + r.info.columns : '')); });
-    }).catch(function (e) { x.err = (e && e.message) || 'The photo could not be read. Take it again, or type the payment in.'; trail(k + ': ' + String(x.err).slice(0, 80)); }).then(function () { x.wait = ''; me.busy = false; if (P !== me) return quiet(); keepDraft(); if (!here()) { quiet(); if (view === 'pay' && !me.v) go('pay', true); return; } draw(); work(); });
+    }).catch(function (e) { if (x.run !== run) return; x.err = (e && e.message) || 'The photo could not be read. Take it again, or type the payment in.'; trail(k + ': ' + String(x.err).slice(0, 80)); }).then(function () { if (x.run !== run) return; x.wait = ''; me.busy = false; if (P !== me) { readingDone(); return quiet(); } keepDraft(); if (!here()) { readingDone(); quiet(); if (view === 'pay' && !me.v) go('pay', true); return; } draw(); work(); });
+  }
+  /* Leaves the reading and goes to the boxes. Anything already read is filled in. */
+  function stop() {
+    ['stub', 'check'].forEach(function (n) { var x = me[n]; if (x && x.run && x.wait) { x.run = null; x.wait = ''; x.tries--; } });
+    me.busy = false; Reader.stop(); loadReader.p = null; trail('reading stopped'); readingDone();
+    if (P === me) { fill(); keepDraft(); go('pay'); }
   }
   function quiet() { if (loadReader.p) { Reader.stop(); loadReader.p = null; } }
 }
+/* Covers the screen while photos are read, so nothing else can be tapped by mistake. */
+var readBox = null;
+function reading(k, text, stop) {
+  if (!readBox) {
+    readBox = el('dialog', { cls: 'working', 'aria-labelledby': 'readT' }); readBox.append(el('span', { cls: 'pic' }), el('h2', { id: 'readT', tabindex: '-1' }), el('p', { role: 'status' }), el('p', { cls: 'soft', text: 'Keep the app open. This can take a minute.' }), el('button', { type: 'button' }));
+    readBox.dataset.look = 'on'; readBox.addEventListener('cancel', function (e) { e.preventDefault(); }); readBox.addEventListener('close', function () { if (readBox.on && !readBox.open) readBox.showModal(); }); document.body.append(readBox);
+  }
+  var h = readBox.querySelector('h2'), p = readBox.querySelector('p'), b = readBox.querySelector('button');
+  h.textContent = 'Reading your ' + k; p.textContent = text + '…'; b.textContent = 'Stop and type it in'; b.onclick = stop; readBox.on = true;
+  if (!readBox.open) { readBox.showModal(); h.focus(); }
+}
+function readingDone() { if (readBox) { readBox.on = false; if (readBox.open) readBox.close(); } }
 /* A photo is poor when fewer than 3 stub boxes, or 2 check boxes, could be read. */
 function poor(x, k) { return x.filled < (k === 'stub' ? 3 : 2); }
 function weak(x) { return x.filled < x.of * .6 || x.avg < 65; }
@@ -431,11 +456,15 @@ function restart() { open('Start over?', [el('p', { text: 'The photos and anythi
 function toPhotos() { P.was = { v: P.v, sure: P.sure, pick: P.pick, all: P.all, okLow: P.okLow, photo: P.photo }; P.v = null; keepDraft(); go('pay'); }
 /* Turns what was read into the boxes on the review screen. */
 function fill() {
-  if (P.was) { Object.assign(P, P.was); P.was = null; return; }
+  var was = P.was; P.was = null;
+  if (was && !P.late) { Object.assign(P, was); return; }
+  P.late = false;
   var s = (P.stub && P.stub.fields) || {}, c = (!P.noCheck && P.check && P.check.fields) || {}, v = P.v = { copay: '', other: '' }, u = P.sure = {}, us = function (d) { var m = String(d || '').match(/^(\d\d)\/(\d\d)\/(\d{4})$/); return m ? m[3] + '-' + m[1] + '-' + m[2] : ''; };
   var set = function (k, f, map) { v[k] = f ? (map ? map(f.v) : f.v) : ''; u[k] = f && v[k] !== '' ? (f.c || 50) : 0; };
   set('name', s.client); set('date', s.service, us); set('claim', s.claim); set('provider', s.provider); set('charged', s.charged); set('allowed', s.allowed); set('paid', s.paid); set('notCovered', s.notCovered); set('deductible', s.deductible); set('copay', s.copay); set('coins', s.coinsurance); set('other', s.other); set('payee', c.payee); set('check', c.number); set('checkDate', c.date, us); set('amount', c.amount);
   var k = D.clients.filter(function (x) { return names(x.id).some(function (n) { return n.toLowerCase() === v.name.toLowerCase(); }); })[0]; v.cid = k ? k.id : ''; u.cid = k ? u.name : 0; v.register = ''; v.last4 = ''; v.reason = ''; P.pick = ''; P.all = false; P.okLow = false; P.photo = !!(P.stub && P.stub.img);
+  /* A photo read after boxes were typed: what was typed stays, and the rest is filled in. */
+  if (was && was.v) Object.keys(was.v).forEach(function (k) { if (was.v[k] !== '' && (was.sure[k] === 'me' || was.sure[k] === undefined)) { v[k] = was.v[k]; u[k] = was.sure[k]; } });
 }
 /* Which session the stub belongs to. Each choice is "how:id". */
 function digits(x) { return String(x || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase(); }
@@ -459,7 +488,7 @@ function review() {
     mark(typeof x === 'number' && P.photo && !o.blank ? 'tag ' + level(x)[0] : 'soft'); if (h.textContent === ' ') h.hidden = true;
     i.addEventListener('input', function () { v[k] = i.value.trim(); if (P.sure[k] === undefined || P.sure[k] === 'me') { if (o.on) o.on(); return; } P.sure[k] = 'me'; h.textContent = 'Changed by you'; mark('soft'); if (o.on) o.on(); sums(); }); if (o.f && o.f.opts) i.addEventListener('change', function () { v[k] = i.value; if (o.on) o.on(); }); i.addEventListener('input', sums); var fl = el('p', { cls: 'tag t-bad', id: i.id + 'a', text: 'Look at this again' }); fl.hidden = true; d.append(fl); W[k] = { d: d, i: i, fl: fl }; return d;
   }
-  var money = { f: { mode: 'decimal' } }, m = function (o) { return Object.assign({}, money, o); }, sec = function (t, kids) { box.append(el('section', { cls: 'card', 'aria-label': t }, [el('h2', { style: 'margin-top:0', text: t })].concat(kids))); };
+  var money = { f: { money: true } }, m = function (o) { return Object.assign({}, money, o); }, sec = function (t, kids) { box.append(el('section', { cls: 'card', 'aria-label': t }, [el('h2', { style: 'margin-top:0', text: t })].concat(kids))); };
   var provs = {}; D.sessions.forEach(function (s) { if (s.provider) provs[s.provider] = 1; });
   var nm = el('div'), drawName = function () { nm.textContent = ''; var N = v.cid ? names(v.cid) : []; if (N.length && !N.some(function (n) { return n.toLowerCase() === v.name.toLowerCase(); })) v.name = N[0]; if (N.length > 1) nm.append(field('Name printed on the stub', 'name', N.filter(function (n) { return n.toLowerCase() === v.name.toLowerCase(); })[0], { opts: N, change: function () { v.name = this.value; } })); }; drawName();
   sec('Session', [f('Child', 'cid', { f: { opts: [['', 'Choose']].concat(D.clients.map(function (c) { return [c.id, who(c.id)]; })) }, on: function () { drawName(); P.pick = ''; P.all = false; match(); } }), nm, f('Service date', 'date', { f: { type: 'date' }, on: function () { P.pick = ''; P.all = false; match(); } }), M]);
@@ -532,7 +561,7 @@ function heldCard() {
 }
 /* Correcting a saved payment */
 function fixForm(s) {
-  var none = s.status === 'No Payment', N = names(s.cid); if (N.indexOf(s.name) < 0) N.unshift(s.name); var f = el('div', {}, [field('Name printed on the stub', 'name', s.name, { opts: N }), field('Claim number', 'claim', s.claim), field('Provider', 'provider', s.provider), el('div', { cls: 'two' }, [field('Charged', 'charged', s.charged, { mode: 'decimal' }), none ? null : field('Paid', 'paid', s.paid, { mode: 'decimal' }), none ? null : field('Check amount', 'amount', s.amount || s.paid, { mode: 'decimal' }), s.nc ? field('Not covered', 'notCovered', s.nc, { mode: 'decimal' }) : null, field('Deductible', 'deductible', s.deductible, { mode: 'decimal' }), field('Coinsurance', 'coins', s.coins, { mode: 'decimal' })]), none ? null : field('Pay to', 'payee', s.payee, { opts: D.payees.indexOf(s.payee) < 0 ? [s.payee].concat(D.payees) : D.payees }), none ? null : el('div', { cls: 'two' }, [field('Check number', 'check', s.check, { mode: 'numeric' }), field('Check date', 'checkDate', s.checkDate, { type: 'date' }), field('Register number', 'register', s.register, { mode: 'numeric' })]), check('Save even if the amounts don\'t add up', 'anyway', false)]);
+  var none = s.status === 'No Payment', N = names(s.cid); if (N.indexOf(s.name) < 0) N.unshift(s.name); var f = el('div', {}, [field('Name printed on the stub', 'name', s.name, { opts: N }), field('Claim number', 'claim', s.claim), field('Provider', 'provider', s.provider), el('div', { cls: 'two' }, [field('Charged', 'charged', s.charged, { money: true }), none ? null : field('Paid', 'paid', s.paid, { money: true }), none ? null : field('Check amount', 'amount', s.amount || s.paid, { money: true }), s.nc ? field('Not covered', 'notCovered', s.nc, { money: true }) : null, field('Deductible', 'deductible', s.deductible, { money: true }), field('Coinsurance', 'coins', s.coins, { money: true })]), none ? null : field('Pay to', 'payee', s.payee, { opts: D.payees.indexOf(s.payee) < 0 ? [s.payee].concat(D.payees) : D.payees }), none ? null : el('div', { cls: 'two' }, [field('Check number', 'check', s.check, { mode: 'numeric' }), field('Check date', 'checkDate', s.checkDate, { type: 'date' }), field('Register number', 'register', s.register, { mode: 'numeric' })]), check('Save even if the amounts don\'t add up', 'anyway', false)]);
   open('Correct this entry', [el('p', { text: fmt(s.date, true) + ', ' + short(s.cid) + '. History keeps the old values.' }), f, btn('Save', function () { var v = vals(f); v.id = s.id; v.was = s.check; send('fixPay', v, dlg, function () { go(view, true); session(s.id); }); }, 'main'), btn('Go back', function () { session(s.id); })]);
 }
 function replaceForm(s) {

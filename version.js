@@ -5,7 +5,7 @@
 self.APP = {
   id: 'presence-billing',
   name: 'Presence Billing',
-  version: '4.8.1',
+  version: '4.9.0',
   // Shows the Tester checklist. It turns off by itself once the app uses the real sheets.
   testing: true,
   url: 'https://jimperry-panda2770.github.io/presence-billing/',
@@ -17,6 +17,12 @@ self.APP = {
   // Things an update needs an admin to do in Google. Admins see them when the app opens.
   tasks: [],
   notes: [
+    { version: '4.9.0', date: 'January 1, 2027', main: 'A message shows while photos are read, and money boxes add the decimal point.', items: [
+      'While your stub and check are read, a message covers the screen so nothing else gets tapped. Stop and type it in is there if you don\u2019t want to wait.',
+      'Add your photos is hidden once both photos are in. You can still retake either one.',
+      'Dates written with dashes or spaces, such as 12/17-2026, are now read.',
+      'Money boxes fill from the cents: type 19222 to get 192.22. For 192 dollars, type 19200.'
+    ] },
     { version: '4.8.1', date: 'December 29, 2026', main: 'Show private details now covers one session at a time.', items: [
       'Show private details shows only the session you\u2019re looking at. It\u2019s covered again when you close it or open another.',
       'Claim for and Pay to are covered too, because they\u2019re names.'

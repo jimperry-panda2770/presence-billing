@@ -2,6 +2,13 @@
 // Each line: a short id that never changes, what to do, and what should happen. Words in <b> are names on the screen, exactly as shown.
 // This file is public: never put names, numbers or amounts in it.
 APP.tests = {
+  '4.9.0': [
+    ['reading', 'Add a stub and check photo. While they\u2019re read, try tapping the screen behind the message.', 'A message says which photo is being read, and only <b>Stop and type it in</b> responds.'],
+    ['stopread', 'Read the photos again and tap <b>Stop and type it in</b>.', 'The boxes open, ready to type.'],
+    ['photoshide', 'Add both photos.', '<b>Add your photos</b> goes away. You can still retake either one.'],
+    ['dashdate', 'Scan a stub that writes the date with a dash, such as 12/17-2026.', '<b>Service date</b> is filled in.'],
+    ['cents', 'In an amount box, type 19222.', 'It shows 192.22.']
+  ],
   '4.8.1': [
     ['onesession', 'Open a paid session and tap <b>Show private details</b>. Close it, then open a different session.', 'The second session is covered.'],
     ['names', 'Look at Claim for and Pay to in a paid session, before you tap <b>Show private details</b>.', 'Both say Hidden.']
